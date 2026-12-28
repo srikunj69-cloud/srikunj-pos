@@ -83,22 +83,32 @@
       grid-column: span 2;
     }
     button.opt {
-      border: 1px solid var(--border);
-      background: #f9fafb;
+      border: 1.5px solid var(--opt-border, var(--border));
+      background: var(--opt-bg, #f9fafb);
       border-radius: 12px;
       padding: 12px;
       text-align: left;
       font-size: 14px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--opt-text, var(--text));
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.18s ease;
+    }
+    button.opt:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.97);
     }
     button.opt.active {
-      border-color: var(--primary);
-      background: var(--active-bg);
-      color: var(--primary);
+      border-color: var(--opt-active, var(--primary));
+      background: var(--opt-active, var(--primary));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
     }
+    button.opt[data-topic="gifts"]    { --opt-bg: #fff0f6; --opt-border: #fbcfe8; --opt-text: #9d174d; --opt-active: #db2777; }
+    button.opt[data-topic="toys"]     { --opt-bg: #fff7ed; --opt-border: #fed7aa; --opt-text: #9a3412; --opt-active: #c2410c; }
+    button.opt[data-topic="price"]    { --opt-bg: #f0fdf4; --opt-border: #bbf7d0; --opt-text: #166534; --opt-active: #15803d; }
+    button.opt[data-topic="staff"]    { --opt-bg: #eff6ff; --opt-border: #bfdbfe; --opt-text: #1e40af; --opt-active: #2563eb; }
+    button.opt[data-topic="location"] { --opt-bg: #f5f3ff; --opt-border: #ddd6fe; --opt-text: #5b21b6; --opt-active: #7c3aed; }
     textarea {
       width: 100%;
       min-height: 130px;
