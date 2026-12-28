@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>श्री Kunj — Sri Kunj Gifts and Toys | Review Helper</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #57606a;
+      --primary: #0969da;
+      --primary-hover: #0550ae;
+      --border: #d0d7de;
+      --active-bg: #ddf4ff;
+      --success: #1a7f37;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      line-height: 1.25;
+    }
+    .lang-toggle {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lang-toggle button {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .lang-toggle button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    p.sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .grid button.opt:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+    button.opt {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button.opt.active {
+      border-color: var(--primary);
+      background: var(--active-bg);
+      color: var(--primary);
+    }
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary:hover { background: var(--primary-hover); }
+    .status {
+      font-size: 13px;
+      color: var(--success);
+      margin-top: 10px;
+      min-height: 18px;
+      text-align: center;
+    }
+    .footer-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>श्री Kunj (Sri Kunj Gifts &amp; Toys)</h1>
+      <div class="lang-toggle">
+        <button id="btnEn" class="active">EN</button>
+        <button id="btnHi">हिंदी</button>
+      </div>
+    </div>
+    <p class="sub" id="subText">Tap an option below — a fresh review will be drafted. Copy it, open Google Maps, pick stars, and paste.</p>
+
+    <div class="grid" id="options">
+      <button class="opt" data-topic="gifts">🎁 Gift Collection</button>
+      <button class="opt" data-topic="toys">🧸 Kids Toys</button>
+      <button class="opt" data-topic="price">💰 Fair Pricing</button>
+      <button class="opt" data-topic="staff">😊 Staff &amp; Service</button>
+      <button class="opt" data-topic="location">📍 Location &amp; Vibe</button>
+    </div>
+
+    <textarea id="reviewBox" placeholder="Your review draft will appear here..."></textarea>
+
+    <div class="actions">
+      <button class="secondary" id="regenBtn" title="Generate another review">↻ New</button>
+      <button class="primary" id="copyAndGo">Copy &amp; Open Google Maps</button>
+    </div>
+
+    <div class="status" id="status"></div>
+    <div class="footer-note">Birla Market / Islampur / LN Road, Muzaffarpur</div>
+  </div>
+
+  <script>
+    const GOOGLE_REVIEW_URL = "https://g.page/r/CaSgHhKyLbYwEBM/review";
+
+    let currentLang = "en";
+    let currentTopic = null;
+
+    const labels = {
+      hi: {
+        sub: "नीचे से एक विकल्प चुनें — नया रिव्यू तुरंत तैयार होगा, फिर कॉपी करके Google Maps पर स्टार देकर पेस्ट करें।",
+        placeholder: "यहाँ आपका रिव्यू ड्राफ्ट दिखेगा...",
+        regen: "↻ नया",
+        copyBtn: "Copy करें और Google Maps खोलें",
+        ready: "नया रिव्यू तैयार है! चाहें तो एडिट कर लें।",
+        pickFirst: "पहले ऊपर से कोई एक विकल्प चुनें।",
+        copied: "कॉपी हो गया! Google Maps खुल रहा है...",
+        options: {
+          gifts: "🎁 गिफ्ट कलेक्शन",
+          toys: "🧸 बच्चों के खिलौने",
+          price: "💰 सही दाम & ऑफर",
+          staff: "😊 स्टाफ & सर्विस",
+          location: "📍 लोकेशन & अनुभव"
+        }
+      },
+      en: {
+        sub: "Tap an option below — a fresh review will be drafted. Copy it, open Google Maps, pick stars, and paste.",
+        placeholder: "Your review draft will appear here...",
+        regen: "↻ New",
+        copyBtn: "Copy & Open Google Maps",
+        ready: "Fresh draft ready! Feel free to tweak it.",
+        pickFirst: "Please select an option above first.",
+        copied: "Copied! Opening Google Maps...",
+        options: {
+          gifts: "🎁 Gift Collection",
+          toys: "🧸 Kids Toys",
+          price: "💰 Fair Pricing",
+          staff: "😊 Staff & Service",
+          location: "📍 Location & Vibe"
+        }
+      }
+    };
+
+    // हर टॉपिक के लिए अलग-अलग ओपनिंग, मिडिल और क्लोज़िंग वाक्य (125+ अनूठे कॉम्बिनेशन प्रति टॉपिक)
+    const parts = {
+      hi: {
+        closings: [
+          "आस-पास में गिफ्ट और खिलौने लेने के लिए यह एक बेहतरीन जगह है।",
+          "Birla Market और LN Road के पास होने से यहाँ पहुँचना भी काफी आसान है।",
+          "अच्छे अनुभव के लिए एक बार यहाँ ज़रूर विज़िट करना चाहिए।",
+          "आगे भी किसी मौके पर खरीदारी के लिए यहीं आना अच्छा रहेगा।",
+          "Muzaffarpur में बढ़िया गिफ्ट और टॉय शॉप ढूँढ रहे लोगों के लिए शानदार विकल्प है।"
+        ],
+        gifts: {
+          openings: [
+            "श्री Kunj (SK Gifts and Toys) में हर खास मौके के लिए बहुत ही सुंदर और अलग तरह के गिफ्ट आइटम्स मिलते हैं।",
+            "मुजफ्फरपुर में गिफ्ट शॉपिंग के लिए श्री Kunj एक बहुत ही बढ़िया और भरोसेमंद दुकान है।",
+            "फंक्शन के लिए गिफ्ट लेना था, और यहाँ आकर बहुत अच्छा कलेक्शन देखने को मिला।",
+            "यहाँ बर्थडे, एनिवर्सरी और त्योहारों के हिसाब से एक से बढ़कर एक गिफ्ट ऑप्शन मौजूद हैं।",
+            "SK Gifts and Toys में डेकोरेटिव आइटम्स और गिफ्ट्स की वैरायटी देखकर शॉपिंग करना आसान हो जाता है।"
+          ],
+          middles: [
+            "गिफ्ट पैकिंग की सफाई और सामान की क्वालिटी दोनों ही काफी पसंद आई।",
+            "शोपीस से लेकर छोटे-बड़े हर तरह के गिफ्ट एक ही छत के नीचे आसानी से मिल जाते हैं।",
+            "यहाँ ट्रेंडी और यूनिक आइटम्स रखे जाते हैं, जो आम दुकानों पर जल्दी नहीं मिलते।",
+            "हर बजट के अनुसार अच्छे विकल्प होने से सही गिफ्ट चुनने में बिल्कुल समय नहीं लगा।",
+            "चीज़ों की फिनिशिंग और प्रेजेंटेशन वाकई काबिल-ए-तारीफ है।"
+          ]
+        },
+        toys: {
+          openings: [
+            "श्री Kunj में बच्चों के खिलौनों की रेंज और क्वालिटी दोनों ही बहुत अच्छी हैं।",
+            "बच्चों के लिए नए और मज़ेदार खिलौने खरीदने के लिए SK Gifts and Toys एक शानदार जगह है।",
+            "यहाँ छोटे बच्चों से लेकर बड़े बच्चों तक हर उम्र के हिसाब से खिलौने आसानी से मिल जाते हैं।",
+            "मुजफ्फरपुर में टॉय शॉपिंग के लिए यहाँ का कलेक्शन काफी बढ़िया लगा।",
+            "बच्चे के बर्थडे के लिए खिलौना लेना था और यहाँ आकर कई बेहतरीन विकल्प मिल गए।"
+          ],
+          middles: [
+            "सॉफ्ट टॉयज, बोर्ड गेम्स और एजुकेशनल खिलौनों की क्वालिटी काफी मजबूत और सुरक्षित लगी।",
+            "बच्चों को यहाँ से लिया गया खिलौना बहुत पसंद आया और दाम भी बिल्कुल सही लगे।",
+            "खिलौनों की फिनिशिंग अच्छी है और हर आइटम अच्छी कंडीशन में मिलता है।",
+            "कम और मीडियम दोनों बजट में काफी अच्छे और टिकाऊ खिलौने यहाँ मौजूद हैं।",
+            "नए डिज़ाइन के कार्टून व लर्निंग टॉयज एक ही जगह मिल जाने से काफी सहूलियत हुई।"
+          ]
+        },
+        price: {
+          openings: [
+            "श्री Kunj में सामान की क्वालिटी के हिसाब से दाम बहुत ही वाजिब और सही रखे गए हैं।",
+            "यहाँ की सबसे अच्छी बात यह है कि हर चीज़ का रेट बिल्कुल सही और पॉकेट-फ्रेंडली है।",
+            "सही बजट में बढ़िया गिफ्ट और खिलौने लेने के लिए यह दुकान एकदम सही है।",
+            "बाज़ार की बाकी दुकानों के मुकाबले यहाँ दाम काफी किफायती लगे।",
+            "SK Gifts and Toys में कम बजट से लेकर प्रीमियम रेंज तक अच्छे विकल्प मिल जाते हैं।"
+          ],
+          middles: [
+            "बिना ज़्यादा मोलभाव के ही सही कीमत पर बढ़िया आइटम मिल गया, पूरा वैल्यू फॉर मनी अनुभव रहा।",
+            "दाम कम होने के बावजूद क्वालिटी से कोई समझौता नहीं लगा।",
+            "हर रेंज में साफ-सुथरा कलेक्शन होने से अपने बजट के हिसाब से चीज़ लेना आसान रहा।",
+            "खास मौकों और त्योहारों पर यहाँ अच्छे ऑफर और सही रेट आसानी से मिल जाते हैं।",
+            "पैसे की पूरी कीमत वसूल हुई और खरीदारी करके काफी संतुष्टि मिली।"
+          ]
+        },
+        staff: {
+          openings: [
+            "श्री Kunj के स्टाफ का व्यवहार बहुत ही विनम्र, दोस्ताना और मददगार है।",
+            "यहाँ की कस्टमर सर्विस और स्टाफ का बात करने का तरीका बहुत अच्छा लगा।",
+            "SK Gifts and Toys में ग्राहकों का स्वागत बहुत अच्छे से किया जाता है।",
+            "दुकान में सामान बहुत व्यवस्थित रखा है और स्टाफ हर ज़रूरत को ध्यान से सुनता है।",
+            "यहाँ खरीदारी करने का अनुभव स्टाफ के अच्छे सहयोग की वजह से और भी बेहतर रहा।"
+          ],
+          middles: [
+            "इन्होंने बजट और मौके के हिसाब से सही गिफ्ट चुनने में पूरी मदद की।",
+            "बिना किसी जल्दबाज़ी के इन्होंने कई तरह के आइटम आराम से दिखाए।",
+            "बिलिंग से लेकर गिफ्ट पैकिंग तक सारा काम बहुत तेज़ और सलीके से हुआ।",
+            "सही सलाह मिलने से कुछ ही मिनटों में मनपसंद चीज़ मिल गई।",
+            "ग्राहकों के प्रति इनका सम्मानजनक और धैर्यपूर्ण रवैया बहुत पसंद आया।"
+          ]
+        },
+        location: {
+          openings: [
+            "Birla Market, Islampur और LN Road के पास स्थित होने से श्री Kunj पहुँचना बहुत आसान है।",
+            "मुजफ्फरपुर के मुख्य बाज़ार के नज़दीक यह गिफ्ट और खिलौनों की एक बेहतरीन दुकान है।",
+            "दुकान की लोकेशन बहुत अच्छी है और अंदर का माहौल भी साफ-सुथरा व व्यवस्थित है।",
+            "Islampur और LN Road इलाके में खरीदारी करने वालों के लिए यह एक बहुत सुविधाजनक जगह है।",
+            "आसानी से नज़र आने वाली लोकेशन और अच्छे डिस्प्ले की वजह से यहाँ का अनुभव बढ़िया रहा।"
+          ],
+          middles: [
+            "दुकान के अंदर हर सेक्शन अलग-अलग सजा है, जिससे सामान देखने में सुविधा होती है।",
+            "बाज़ार के बीच होने के बावजूद यहाँ खरीदारी काफी आराम से हो गई।",
+            "क्वालिटी, वैरायटी और लोकेशन तीनों ही मामलों में यह दुकान पूरी तरह भरोसेमंद लगी।",
+            "लास्ट-मिनट गिफ्ट या बच्चों का कोई सामान लेना हो, तो यहाँ तुरंत बढ़िया विकल्प मिल जाता है।",
+            "साफ-सफाई और अच्छे माहौल की वजह से यहाँ गिफ्ट चुनना काफी आसान लगा।"
+          ]
+        }
+      },
+      en: {
+        closings: [
+          "Definitely one of the best spots around for gifts and toys.",
+          "Conveniently close to Birla Market and LN Road in Muzaffarpur.",
+          "Would happily recommend this shop to anyone looking for quality items.",
+          "Will surely visit again for upcoming family occasions.",
+          "A reliable go-to gift and toy shop in the Islampur area."
+        ],
+        gifts: {
+          openings: [
+            "Sri Kunj (SK Gifts and Toys) has a lovely collection of unique gift items for every occasion.",
+            "Found wonderful birthday and anniversary gifts at Sri Kunj without having to hop between stores.",
+            "Great place in Muzaffarpur if you want thoughtful and stylish gift options.",
+            "SK Gifts and Toys offers a very refreshing range of decorative pieces and gift sets.",
+            "Really liked the gift variety here, from small return gifts to special occasion presents."
+          ],
+          middles: [
+            "The neat gift wrapping and overall item quality stood out right away.",
+            "They keep trendy showpieces and unique gifts that you don't easily find everywhere.",
+            "Having options across different budgets made picking the right present effortless.",
+            "Everything was well-packed and looked great for gifting.",
+            "The finishing and presentation of the products were genuinely impressive."
+          ]
+        },
+        toys: {
+          openings: [
+            "Sri Kunj has a really solid collection of kids' toys with great build quality.",
+            "If you're shopping for children's toys in Muzaffarpur, SK Gifts and Toys is worth visiting.",
+            "They stock fun and engaging toys suitable for toddlers as well as older kids.",
+            "Dropped by for a kid's birthday gift and found plenty of great toy options here.",
+            "Really happy with the variety of games and toys available at this shop."
+          ],
+          middles: [
+            "The soft toys, board games, and learning kits felt sturdy and child-safe.",
+            "Kids loved the toys picked from here, and the quality held up well.",
+            "Nice variety of trending cartoon toys and educational games under one roof.",
+            "Both budget-friendly and premium toy choices are neatly displayed.",
+            "Every toy looked fresh, clean, and well-made."
+          ]
+        },
+        price: {
+          openings: [
+            "Prices at Sri Kunj are very fair and offer genuine value for money.",
+            "What stands out most here is the honest, pocket-friendly pricing.",
+            "Great place to shop when you want good quality gifts without overspending.",
+            "Compared to nearby shops, the rates at SK Gifts and Toys felt very reasonable.",
+            "They have nicely priced gifts and toys across both affordable and premium ranges."
+          ],
+          middles: [
+            "Didn't even need to bargain—the quoted prices matched the quality well.",
+            "Even at reasonable rates, there was no compromise on product quality.",
+            "Found exactly what fit my budget within a few minutes.",
+            "Transparent pricing and decent seasonal offers make shopping stress-free.",
+            "Felt completely satisfied with both the quality and the final bill."
+          ]
+        },
+        staff: {
+          openings: [
+            "The staff at Sri Kunj are polite, welcoming, and genuinely helpful.",
+            "Had a very smooth shopping experience thanks to the friendly service here.",
+            "The team at SK Gifts and Toys listens patiently and helps you find the right item.",
+            "Really appreciated how warm and attentive the staff were during the visit.",
+            "Customer service here is quick, courteous, and very accommodating."
+          ],
+          middles: [
+            "They suggested great options based on the occasion and budget.",
+            "They showed multiple items patiently without rushing at all.",
+            "From choosing the gift to neat wrapping and billing, everything was handled smoothly.",
+            "Their helpful guidance saved a lot of time in deciding on a gift.",
+            "The shop is well-organized and the staff keep everything ready to inspect."
+          ]
+        },
+        location: {
+          openings: [
+            "Located right near Birla Market, Islampur and LN Road, Sri Kunj is super easy to reach.",
+            "Very convenient spot in the main Muzaffarpur market area for gifts and kids' items.",
+            "Clean shop, pleasant vibe, and an easy-to-find location near LN Road.",
+            "For anyone shopping around Islampur or Birla Market, this is a very handy stop.",
+            "Loved the neat layout and accessible location of SK Gifts and Toys."
+          ],
+          middles: [
+            "Everything inside is arranged cleanly by section, making browsing easy.",
+            "Even in a busy market area, the shopping experience inside felt calm and comfortable.",
+            "Great spot for quick, last-minute gift shopping without any hassle.",
+            "Good lighting and tidy shelves make it easy to spot what you want.",
+            "Combines a convenient location with dependable product quality."
+          ]
+        }
+      }
+    };
+
+    const reviewBox = document.getElementById("reviewBox");
+    const statusEl = document.getElementById("status");
+    const optButtons = document.querySelectorAll(".opt");
+    const regenBtn = document.getElementById("regenBtn");
+    const copyBtn = document.getElementById("copyAndGo");
+    const btnHi = document.getElementById("btnHi");
+    const btnEn = document.getElementById("btnEn");
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function composeReview(lang, topic) {
+      const topicSet = parts[lang][topic];
+      const closings = parts[lang].closings;
+      const previous = reviewBox.value.trim();
+
+      let draft = "";
+      for (let attempt = 0; attempt < 6; attempt++) {
+        draft = `${pickRandom(topicSet.openings)} ${pickRandom(topicSet.middles)} ${pickRandom(closings)}`;
+        if (draft !== previous) break;
+      }
+      return draft;
+    }
+
+    function generateReview(topic) {
+      currentTopic = topic;
+      reviewBox.value = composeReview(currentLang, topic);
+      statusEl.textContent = labels[currentLang].ready;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      btnHi.classList.toggle("active", lang === "hi");
+      btnEn.classList.toggle("active", lang === "en");
+      document.getElementById("subText").textContent = labels[lang].sub;
+      reviewBox.placeholder = labels[lang].placeholder;
+      regenBtn.textContent = labels[lang].regen;
+      copyBtn.textContent = labels[lang].copyBtn;
+      optButtons.forEach(btn => {
+        btn.textContent = labels[lang].options[btn.dataset.topic];
+      });
+      if (currentTopic) {
+        generateReview(currentTopic);
+      }
+    }
+
+    optButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        optButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        generateReview(btn.dataset.topic);
+      });
+    });
+
+    regenBtn.addEventListener("click", () => {
+      if (!currentTopic) {
+        statusEl.textContent = labels[currentLang].pickFirst;
+        return;
+      }
+      generateReview(currentTopic);
+    });
+
+    btnHi.addEventListener("click", () => applyLanguage("hi"));
+    btnEn.addEventListener("click", () => applyLanguage("en"));
+
+    copyBtn.addEventListener("click", async () => {
+      const text = reviewBox.value.trim();
+      if (!text) {
+        statusEl.textContent = labels[currentLang].pickFirst;
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        reviewBox.select();
+        document.execCommand("copy");
+      }
+      statusEl.textContent = labels[currentLang].copied;
+      setTimeout(() => {
+        window.location.href = GOOGLE_REVIEW_URL;
+      }, 450);
+    });
+  </script>
+</body>
+</html>
